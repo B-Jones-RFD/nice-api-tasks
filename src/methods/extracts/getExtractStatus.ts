@@ -1,6 +1,6 @@
-import type { Action, ExtractStatusResponse } from '../../types'
-import { safeDataExtractStatusResponse } from '../../utils/parsers'
-import { execute } from '../../nice'
+import type { Action, ExtractStatusResponse } from '../../types.js'
+import { safeDataExtractStatusResponse } from '../../utils/parsers.js'
+import { execute } from '../../nice/index.js'
 
 /**
  * Get Extract Status

@@ -1,6 +1,6 @@
-import type { Action } from '../types'
-import { safeParseBearerToken } from '../utils/parsers'
-import { execute } from '../nice'
+import type { Action } from '../types.js'
+import { safeParseBearerToken } from '../utils/parsers.js'
+import { execute } from '../nice/index.js'
 
 /**
  * Get Bearer Token

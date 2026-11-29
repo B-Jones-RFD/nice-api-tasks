@@ -4,7 +4,7 @@ import {
   safeParseBearerToken,
   safeParseStartDataExtract,
   safeDataExtractStatusResponse,
-} from '../src/utils/parsers'
+} from '../src/utils/parsers.js'
 
 describe('safeParseBearerToken', () => {
   const fixture = {

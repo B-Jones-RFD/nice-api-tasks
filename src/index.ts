@@ -1,2 +1,2 @@
-export * from './types'
-export * from './methods'
+export * from './types.js'
+export * from './methods/index.js'

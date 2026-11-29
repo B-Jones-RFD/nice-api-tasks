@@ -1,4 +1,4 @@
-import type { ExtractStatusResponse } from '../types'
+import type { ExtractStatusResponse } from '../types.js'
 
 export function safeParseBearerToken(response: any): string {
   if (response?.access_token && typeof response.access_token === 'string')

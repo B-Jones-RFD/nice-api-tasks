@@ -1,7 +1,7 @@
-import type { Action, ExtractStatusResponse } from '../../types'
-import { poll } from '../../utils/poll'
-import { startExtract } from './startExtract'
-import { getExtractStatus } from './getExtractStatus'
+import type { Action, ExtractStatusResponse } from '../../types.js'
+import { poll } from '../../utils/poll.js'
+import { startExtract } from './startExtract.js'
+import { getExtractStatus } from './getExtractStatus.js'
 
 /**
  *  Start Data Extract

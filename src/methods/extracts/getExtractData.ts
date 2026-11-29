@@ -1,5 +1,5 @@
-import type { Action } from '../../types'
-import { runExtract } from './runExtract'
+import type { Action } from '../../types.js'
+import { runExtract } from './runExtract.js'
 
 /**
  *  Get Extract Date
