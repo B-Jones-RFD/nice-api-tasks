@@ -18,7 +18,7 @@ import type { NiceConnection, NiceConnectionOptions } from './types.js'
  *   username: process.env.NICE_USERNAME!,
  *   password: process.env.NICE_PASSWORD!,
  * })
- * const res = await nice.getExtractData({ entityName: 'contacts', version: '4', startDate, endDate })
+ * const res = await nice.getExtractData({ entityName: 'contacts', version: '4', startDate: '2026-11-01', endDate: '2026-11-02' })
  * if (res.success) console.log(res.data)
  * else console.error(res.code, res.error)
  */

@@ -7,8 +7,8 @@ NICE API on your behalf, so security reports are taken seriously.
 
 | Version | Supported |
 | ------- | --------- |
-| 0.3.x   | Yes       |
-| < 0.3   | No        |
+| 0.4.x   | Yes       |
+| < 0.4   | No        |
 
 ## Reporting a vulnerability
 
@@ -24,21 +24,28 @@ available.
 
 ## Scope notes
 
-- Credentials and tokens are not stored. `getToken` takes the client ID,
-  client secret, username and password on each call and returns the access
-  token; every other task takes that token on each call. The package keeps no
-  copy of either between calls.
-- Credentials and tokens are sent only to `https://api-na1.niceincontact.com`,
-  which is hard-coded. `getToken` posts the credentials as a form body to
-  `/auth/token`; the other tasks send the token as an `Authorization: Bearer`
-  header. The host cannot be changed by the caller.
-- `getExtractData` downloads the finished extract from the file URL returned
-  by the NICE API. That request is a plain `fetch` with no `Authorization`
-  header and no credentials.
-- The package does not check the file URL's origin, and it adds no header rules
-  of its own: the requests carry only the headers each task sets.
-- TLS certificate verification is Node's default. The package does not change
-  it.
-- The package logs nothing. When the NICE API returns an error, the rejection
-  includes the HTTP status and the response body, so check what your own code
-  logs from those errors.
+- **Where credentials are held.** The client ID, client secret, username and
+  password are held in memory by the connection (or by a context from
+  `createConnectionContext`) for its lifetime. The access token is cached in
+  the same context until shortly before it expires, or until a 401. If NICE
+  sends no usable `expires_in`, the token is kept until a 401.
+- **Which host receives them.** Credentials and the token go only to the
+  `baseUrl` origin the connection was created with. `baseUrl` must be https,
+  with no user info and no path. Every request is resolved against it and
+  refused if it lands on another origin. A `jobId` is URI-encoded before it
+  goes into a path.
+- **The extract download.** `getExtractData` downloads the extract from the
+  file URL NICE returns, which can be on another host (a presigned storage
+  link). This is a deliberate exception to the rule above. That request must be
+  https with no user info, carries no `Authorization` header and no credentials
+  (`credentials: 'omit'`), and relies on the URL's own signature. The package
+  never puts the URL in an error message.
+- **Headers.** Callers cannot pass headers. The package sets `Authorization`
+  and `Content-Type` itself.
+- **TLS.** Certificate verification is Node's default and is never turned off.
+- **Logging.** The package logs nothing. Actions resolve to a `Failure` rather
+  than throwing. A `Failure`'s `error` and `details` carry the response body
+  of the server that answered (NICE, or the storage host for a download),
+  never credentials, tokens or request bodies. Check what your own code logs.
+- **Cancellation.** A call made with an already-aborted `signal` sends
+  nothing, not even the token request (fixed in 0.4.1).

@@ -15,7 +15,7 @@ import { execute } from '../../nice/index.js'
 /**
  * Creates the `getExtractStatus` action: reads the status of a data extract job.
  * See {@link NiceConnection.getExtractStatus} for parameters and results.
- * @see https://developer.niceincontact.com/API/DataExtractionAPI
+ * @see https://developer.niceincontact.com/API/DataExtractionAPI#/ExtractingData/getJobStatus
  */
 export const getExtractStatus: ActionFactory<GetExtractStatusAction> = (
   connectionOptions,

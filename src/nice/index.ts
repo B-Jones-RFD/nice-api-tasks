@@ -162,8 +162,8 @@ async function send(
  * when no token can be had.
  *
  * With auth, a 401 invalidates the cached token and the request is sent once
- * more with a new one: the one documented credential refresh (API-client §5),
- * which also applies to writes. Internal.
+ * more with a new one. This is the only automatic resend, and it also applies
+ * to writes, because the request was refused before NICE acted on it. Internal.
  */
 export async function execute(config: ExecuteConfig): Promise<unknown> {
   const resource = resolveResource(config.options, config.route)

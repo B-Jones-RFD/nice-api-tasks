@@ -1,6 +1,7 @@
 import type { ActionFactory, GetTokenAction, RequestOptions } from '../types.js'
 import { createConnectionContext } from '../context.js'
 import { toFailure } from '../errors.js'
+import { validateNiceOptions } from '../options.js'
 import { checkCallOptions } from './callOptions.js'
 
 /**
@@ -12,7 +13,8 @@ export const getToken: ActionFactory<GetTokenAction> = (
   connectionOptions,
   context
 ) => {
-  // Throws TypeError on malformed connection options, by design.
+  // Throws TypeError on malformed connection options, by design, even when a context is passed.
+  validateNiceOptions(connectionOptions)
   const ctx = context ?? createConnectionContext(connectionOptions)
   return async (options) => {
     try {

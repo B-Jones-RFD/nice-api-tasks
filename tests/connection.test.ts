@@ -301,6 +301,15 @@ describe('standalone factories', () => {
     }
   )
 
+  it('getToken throws a TypeError for malformed options with a context', () => {
+    const context = createConnectionContext(connectionOptions())
+
+    expect(() => getToken(bad, context)).toThrow(TypeError)
+    expect(() => getToken(bad, context)).toThrow(
+      'NiceConnectionOptions.baseUrl'
+    )
+  })
+
   it('creating a standalone action performs no network I/O', () => {
     const { calls } = stubFetch({})
 

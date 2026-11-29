@@ -45,8 +45,8 @@ function checkFileUrl(url: string): URL {
 }
 
 /**
- * Fetches a file NICE links to (a presigned storage URL) as text. Departure from API-client §2:
- * the URL may be on another origin, so no credential or token is sent with it, and it must be https.
+ * Fetches a file NICE links to (a presigned storage URL) as text. The URL may be on another
+ * origin, so no credential or token is sent with it, and it must be https.
  * Throws InvalidRequestError for a non-https URL or one with user info, NiceApiError for non-2xx,
  * TimeoutError / AbortError as execute does. Internal.
  */
@@ -70,11 +70,10 @@ export async function download(
   }, timeoutMs)
 
   try {
-    // Departure from API-client §2 (project decision): the file URL is a
-    // presigned storage URL that may be on another origin than baseUrl. It is
-    // fetched anyway, but only over https, and with no credential: no
-    // Authorization header, no token and `credentials: 'omit'`. The URL's own
-    // signature is what grants access.
+    // The file URL is a presigned storage link and may be on another origin
+    // than baseUrl. It is fetched anyway, but only over https and with no
+    // credential (no Authorization header, `credentials: 'omit'`). The URL's
+    // own signature is what grants access.
     const response = await fetch(resource, {
       method: 'GET',
       credentials: 'omit',
