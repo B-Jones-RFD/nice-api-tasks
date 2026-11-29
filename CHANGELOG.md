@@ -1,5 +1,13 @@
 # @b-jones-rfd/nice-api-tasks
 
+## 0.4.1
+
+### Patch Changes
+
+- 7bc4ace: Fix: a call made with an already-aborted `signal` no longer sends a token request.
+
+  - **Aborted calls send nothing**: before, an action called with an aborted signal and no cached token still posted the credentials to `/auth/token` (to the connection's own host) before resolving `ABORTED`. It now resolves `ABORTED` without any request.
+
 ## 0.4.0
 
 ### Minor Changes
