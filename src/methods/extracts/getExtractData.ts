@@ -1,38 +1,46 @@
-import type { Action } from '../../types.js'
+import type {
+  ActionFactory,
+  GetExtractDataAction,
+  RequestOptions,
+  RunExtractOptions,
+} from '../../types.js'
+import { resolveOptions } from '../../options.js'
+import { createConnectionContext } from '../../context.js'
+import { toFailure } from '../../errors.js'
+import { success } from '../../result.js'
+import { download } from '../../nice/download.js'
+import { checkCallOptions } from '../callOptions.js'
 import { runExtract } from './runExtract.js'
 
 /**
- *  Get Extract Date
- *
- * Runs data extract until completion and returns file text
- * @see https://developer.niceincontact.com/API/DataExtractionAPI#
+ * Creates the `getExtractData` workflow: runs a data extract job until it ends,
+ * then downloads the extract file as text. Never throws or rejects; the
+ * failures of `runExtract` are returned as they are. See
+ * {@link NiceConnection.getExtractData} for parameters and results.
+ * @see https://developer.niceincontact.com/API/DataExtractionAPI
  */
-export const getExtractData: Action<
-  {
-    entityName: string
-    version: string
-    startDate: string
-    endDate: string
-    accessToken: string
-  },
-  string
-> = async (options) => {
-  const finalStatus = await runExtract(options)
-  if (finalStatus.jobStatus.status !== 'SUCCEEDED') {
-    throw new Error(
-      finalStatus.jobStatus.result.messageError ??
-        'Data extract failed with an unknown error'
-    )
+export const getExtractData: ActionFactory<GetExtractDataAction> = (
+  connectionOptions,
+  context
+) => {
+  const resolved = resolveOptions(connectionOptions)
+  const ctx = context ?? createConnectionContext(connectionOptions)
+  const run = runExtract(connectionOptions, ctx)
+  return async (options) => {
+    try {
+      const call = checkCallOptions(options) as RequestOptions
+      const status = await run(options as RunExtractOptions)
+      if (!status.success) return status
+      const { timeout, signal } = call
+      return success(
+        await download(
+          status.data.jobStatus.result.url,
+          { timeout, signal },
+          timeout ?? resolved.timeout
+        )
+      )
+    } catch (error) {
+      return toFailure('getExtractData', error)
+    }
   }
-  const url = finalStatus.jobStatus.result.url
-  const res = await fetch(url)
-  if (!res.ok) {
-    const message = await res.text()
-    throw new Error(message)
-  }
-  if (!res.body) {
-    throw new Error('No data returned from file URL')
-  }
-  const content = await res.text()
-  return content
 }

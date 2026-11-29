@@ -1,39 +1,32 @@
-import type { Action } from '../types.js'
-import { safeParseBearerToken } from '../utils/parsers.js'
-import { execute } from '../nice/index.js'
+import type { ActionFactory, GetTokenAction, RequestOptions } from '../types.js'
+import { createConnectionContext } from '../context.js'
+import { toFailure } from '../errors.js'
+import { checkCallOptions } from './callOptions.js'
 
 /**
- * Get Bearer Token
- *
- * Implements OAuth2 Authentication
+ * Creates the `getToken` action: returns the access token the connection uses, fetching or
+ * refreshing it as needed. See {@link NiceConnection.getToken} for parameters and results.
  * @see https://developer.niceincontact.com/API/AuthenticationAPI#/Token/getToken
  */
-export const getToken: Action<
-  {
-    clientId: string
-    clientSecret: string
-    username: string
-    password: string
-  },
-  string
-> = async ({ clientId, clientSecret, username, password }) => {
-  const route = `/auth/token`
-  const headers = new Headers({
-    'Content-type': 'application/x-www-form-urlencoded',
-  })
-  const body = new URLSearchParams({
-    grant_type: 'password',
-    client_id: clientId,
-    client_secret: clientSecret,
-    username,
-    password,
-  })
-
-  const response = await execute({
-    route,
-    headers,
-    body,
-  })
-  const result = safeParseBearerToken(response)
-  return result
+export const getToken: ActionFactory<GetTokenAction> = (
+  connectionOptions,
+  context
+) => {
+  // Throws TypeError on malformed connection options, by design.
+  const ctx = context ?? createConnectionContext(connectionOptions)
+  return async (options) => {
+    try {
+      const request = checkCallOptions(options) as RequestOptions
+      // The token request is a POST, so it is never retried.
+      const token = await ctx.tokens.get(request)
+      if (token.success) return token
+      // Normalise to exactly one `Error in getToken:` prefix.
+      return {
+        ...token,
+        error: token.error.replace(/^Error in [^:]+:/, 'Error in getToken:'),
+      }
+    } catch (error) {
+      return toFailure('getToken', error)
+    }
+  }
 }
