@@ -14,27 +14,22 @@ describe('safeParseTokenResponse', () => {
     expires_in: 3600,
   }
 
-  it('should pass with correct data', () => {
-    const res = fixture
+  it('accepts a well-formed body', () => {
     const expected = { accessToken: fixture.access_token, expiresIn: 3600 }
-    const parsed = safeParseTokenResponse(res)
-    expect(parsed).toStrictEqual(expected)
+    expect(safeParseTokenResponse(fixture)).toStrictEqual(expected)
   })
 
-  it('should fail when token is incorrect type', () => {
-    const res = {
-      result: 'bad result',
-    }
-    expect(() => safeParseTokenResponse(res)).toThrowError(
+  it('rejects a body without access_token', () => {
+    expect(() => safeParseTokenResponse({ result: 'bad result' })).toThrowError(
       'Incorrect response format; unable to parse token'
     )
   })
 
-  it('should throw ResponseParseError for null', () => {
+  it('rejects null', () => {
     expect(() => safeParseTokenResponse(null)).toThrowError(ResponseParseError)
   })
 
-  it('should throw ResponseParseError for a string', () => {
+  it('rejects a string', () => {
     expect(() => safeParseTokenResponse('not json')).toThrowError(
       ResponseParseError
     )
@@ -44,25 +39,21 @@ describe('safeParseTokenResponse', () => {
 describe('safeParseStartExtract', () => {
   const fixture = 'someJobId'
 
-  it('should pass with correct data', () => {
-    const res = fixture
-    const expected = fixture
-    const parsed = safeParseStartExtract(res)
-    expect(parsed).toStrictEqual(expected)
+  it('accepts a non-empty job ID string', () => {
+    expect(safeParseStartExtract(fixture)).toStrictEqual(fixture)
   })
 
-  it('should fail when token is incorrect type', () => {
-    const res = undefined
-    expect(() => safeParseStartExtract(res)).toThrowError(
+  it('rejects undefined', () => {
+    expect(() => safeParseStartExtract(undefined)).toThrowError(
       'Incorrect response format; unable to parse Job ID'
     )
   })
 
-  it('should throw ResponseParseError for null', () => {
+  it('rejects null', () => {
     expect(() => safeParseStartExtract(null)).toThrowError(ResponseParseError)
   })
 
-  it('should throw ResponseParseError for an empty string', () => {
+  it('rejects an empty string', () => {
     expect(() => safeParseStartExtract('')).toThrowError(ResponseParseError)
   })
 })
@@ -79,27 +70,31 @@ describe('safeParseExtractStatus', () => {
     },
   }
 
-  it('should pass with correct data', () => {
-    const res = fixture
-    const expected = fixture
-    const parsed = safeParseExtractStatus(res)
-    expect(parsed).toStrictEqual(expected)
+  it('accepts a well-formed body', () => {
+    expect(safeParseExtractStatus(fixture)).toStrictEqual(fixture)
   })
 
-  it('should fail when token is incorrect type', () => {
-    const res = {
-      result: 'bad result',
-    }
-    expect(() => safeParseExtractStatus(res)).toThrowError(
+  it('rejects a body without jobStatus', () => {
+    expect(() => safeParseExtractStatus({ result: 'bad result' })).toThrowError(
       'Incorrect response format; unable to parse extract status response'
     )
   })
 
-  it('should throw ResponseParseError for null', () => {
+  it('rejects a messageError that is neither a string nor null', () => {
+    const res = {
+      jobStatus: {
+        ...fixture.jobStatus,
+        result: { ...fixture.jobStatus.result, messageError: 42 },
+      },
+    }
+    expect(() => safeParseExtractStatus(res)).toThrowError(ResponseParseError)
+  })
+
+  it('rejects null', () => {
     expect(() => safeParseExtractStatus(null)).toThrowError(ResponseParseError)
   })
 
-  it('should throw ResponseParseError for a string', () => {
+  it('rejects a string', () => {
     expect(() => safeParseExtractStatus('not json')).toThrowError(
       ResponseParseError
     )

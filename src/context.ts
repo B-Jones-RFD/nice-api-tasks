@@ -57,6 +57,8 @@ function createTokenCache(options: ResolvedOptions): TokenCache {
       if (value !== undefined && Date.now() < expiresAt) {
         return Promise.resolve(success(value))
       }
+      // A call cancelled before it started sends nothing, not even the credentials.
+      if (request?.signal?.aborted) return Promise.resolve(abortedFailure())
       // Shared by every concurrent caller, so it must not carry one caller's
       // signal; each caller stops waiting on its own signal instead.
       inflight ??= requestToken(options, { timeout: request?.timeout })
@@ -88,17 +90,22 @@ function createTokenCache(options: ResolvedOptions): TokenCache {
   }
 }
 
+/** The failure a caller gets when its signal aborts before the token arrives. */
+function abortedFailure(): Failure {
+  return {
+    success: false,
+    error: 'Error in getToken: the token request was aborted',
+    code: 'ABORTED',
+  }
+}
+
 /** Resolves with `promise`, or with an ABORTED failure as soon as `signal` aborts. */
 function untilAborted(
   promise: Promise<Result<string>>,
   signal: AbortSignal | undefined
 ): Promise<Result<string>> {
   if (!signal) return promise
-  const aborted: Failure = {
-    success: false,
-    error: 'Error in getToken: the token request was aborted',
-    code: 'ABORTED',
-  }
+  const aborted = abortedFailure()
   if (signal.aborted) return Promise.resolve(aborted)
   return new Promise((resolve) => {
     const onAbort = () => resolve(aborted)
